@@ -12,7 +12,10 @@ export interface Product {
 export interface Category {
   id: string;
   name: string;
+  theme?: CategoryTheme;
 }
+
+export type CategoryTheme = 'red' | 'blue' | 'blush' | 'ivory';
 
 export interface CartItem {
   product: Product;

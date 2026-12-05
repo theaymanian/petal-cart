@@ -14,8 +14,8 @@ export default {
     },
     extend: {
       fontFamily: {
-        serif: ["'Playfair Display'", "Georgia", "serif"],
-        sans: ["'Inter'", "system-ui", "sans-serif"],
+        serif: ["'Iowan Old Style'", "Baskerville", "Palatino Linotype", "Georgia", "serif"],
+        sans: ["'Avenir Next'", "'Segoe UI'", "system-ui", "sans-serif"],
       },
       colors: {
         border: "hsl(var(--border))",
@@ -65,6 +65,11 @@ export default {
         },
         charcoal: "hsl(var(--charcoal))",
         gold: "hsl(var(--gold))",
+        collection: {
+          surface: "hsl(var(--collection-surface))",
+          ink: "hsl(var(--collection-ink))",
+          accent: "hsl(var(--collection-accent))",
+        },
         sidebar: {
           DEFAULT: "hsl(var(--sidebar-background))",
           foreground: "hsl(var(--sidebar-foreground))",

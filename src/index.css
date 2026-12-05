@@ -1,65 +1,78 @@
-@import url('https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,500;0,600;0,700;1,400;1,500&family=Inter:wght@300;400;500;600&display=swap');
-
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
 
 @layer base {
   :root {
-    --background: 40 30% 97%;
-    --foreground: 220 15% 20%;
+    --background: 210 20% 98%;
+    --foreground: 164 12% 13%;
 
-    --card: 40 25% 99%;
-    --card-foreground: 220 15% 20%;
+    --card: 0 0% 100%;
+    --card-foreground: 164 12% 13%;
 
-    --popover: 40 25% 99%;
-    --popover-foreground: 220 15% 20%;
+    --popover: 0 0% 100%;
+    --popover-foreground: 164 12% 13%;
 
-    --primary: 143 20% 42%;
-    --primary-foreground: 40 30% 97%;
+    --primary: 160 42% 23%;
+    --primary-foreground: 0 0% 98%;
 
-    --secondary: 350 30% 82%;
-    --secondary-foreground: 220 15% 20%;
+    --secondary: 49 94% 58%;
+    --secondary-foreground: 164 12% 13%;
 
-    --muted: 140 12% 92%;
-    --muted-foreground: 220 10% 46%;
+    --muted: 164 12% 92%;
+    --muted-foreground: 164 8% 42%;
 
-    --accent: 350 35% 75%;
-    --accent-foreground: 220 15% 20%;
+    --accent: 8 77% 58%;
+    --accent-foreground: 0 0% 100%;
 
-    --destructive: 0 84% 60%;
-    --destructive-foreground: 40 30% 97%;
+    --destructive: 0 72% 51%;
+    --destructive-foreground: 0 0% 98%;
 
-    --border: 140 15% 88%;
-    --input: 140 15% 88%;
-    --ring: 143 20% 42%;
+    --border: 164 12% 85%;
+    --input: 164 12% 85%;
+    --ring: 160 42% 23%;
 
-    --radius: 0.75rem;
+    --radius: 0.375rem;
 
-    --sage: 143 20% 42%;
-    --sage-light: 140 18% 90%;
-    --rose: 350 30% 75%;
-    --rose-light: 350 35% 92%;
-    --cream: 40 30% 97%;
-    --cream-dark: 38 20% 90%;
-    --charcoal: 220 15% 20%;
-    --gold: 38 60% 55%;
+    --sage: 160 42% 23%;
+    --sage-light: 164 18% 91%;
+    --rose: 337 54% 43%;
+    --rose-light: 337 60% 96%;
+    --cream: 210 20% 98%;
+    --cream-dark: 164 12% 92%;
+    --charcoal: 164 12% 13%;
+    --gold: 49 94% 58%;
 
-    --font-serif: 'Playfair Display', Georgia, serif;
-    --font-sans: 'Inter', system-ui, sans-serif;
+    --collection-red-surface: 5 74% 96%;
+    --collection-red-ink: 355 40% 18%;
+    --collection-red-accent: 355 70% 42%;
+    --collection-blue-surface: 214 72% 96%;
+    --collection-blue-ink: 222 42% 19%;
+    --collection-blue-accent: 221 58% 42%;
+    --collection-blush-surface: 337 60% 96%;
+    --collection-blush-ink: 337 34% 20%;
+    --collection-blush-accent: 337 54% 43%;
+    --collection-ivory-surface: 180 22% 95%;
+    --collection-ivory-ink: 164 20% 19%;
+    --collection-ivory-accent: 160 34% 29%;
 
-    --sidebar-background: 40 25% 99%;
-    --sidebar-foreground: 220 15% 20%;
-    --sidebar-primary: 143 20% 42%;
-    --sidebar-primary-foreground: 40 30% 97%;
-    --sidebar-accent: 140 12% 92%;
-    --sidebar-accent-foreground: 220 15% 20%;
-    --sidebar-border: 140 15% 88%;
-    --sidebar-ring: 143 20% 42%;
+    --collection-surface: var(--background);
+    --collection-ink: var(--foreground);
+    --collection-accent: var(--primary);
+
+    --font-serif: 'Iowan Old Style', 'Baskerville', 'Palatino Linotype', Georgia, serif;
+    --font-sans: 'Avenir Next', 'Segoe UI', system-ui, sans-serif;
+
+    --sidebar-background: 0 0% 100%;
+    --sidebar-foreground: 164 12% 13%;
+    --sidebar-primary: 160 42% 23%;
+    --sidebar-primary-foreground: 0 0% 98%;
+    --sidebar-accent: 164 12% 92%;
+    --sidebar-accent-foreground: 164 12% 13%;
+    --sidebar-border: 164 12% 85%;
+    --sidebar-ring: 160 42% 23%;
   }
-}
 
-@layer base {
   * {
     @apply border-border;
   }
@@ -73,11 +86,57 @@
   }
 }
 
+@layer components {
+  .collection-world {
+    --collection-surface: var(--background);
+    --collection-ink: var(--foreground);
+    --collection-accent: var(--primary);
+    background-color: hsl(var(--collection-surface));
+    color: hsl(var(--collection-ink));
+  }
+
+  .collection-world[data-color-theme='red'] {
+    --collection-surface: var(--collection-red-surface);
+    --collection-ink: var(--collection-red-ink);
+    --collection-accent: var(--collection-red-accent);
+  }
+
+  .collection-world[data-color-theme='blue'] {
+    --collection-surface: var(--collection-blue-surface);
+    --collection-ink: var(--collection-blue-ink);
+    --collection-accent: var(--collection-blue-accent);
+  }
+
+  .collection-world[data-color-theme='blush'] {
+    --collection-surface: var(--collection-blush-surface);
+    --collection-ink: var(--collection-blush-ink);
+    --collection-accent: var(--collection-blush-accent);
+  }
+
+  .collection-world[data-color-theme='ivory'] {
+    --collection-surface: var(--collection-ivory-surface);
+    --collection-ink: var(--collection-ivory-ink);
+    --collection-accent: var(--collection-ivory-accent);
+  }
+}
+
 @layer utilities {
   .font-serif {
     font-family: var(--font-serif);
   }
+
   .font-sans {
     font-family: var(--font-sans);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    scroll-behavior: auto !important;
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
   }
 }

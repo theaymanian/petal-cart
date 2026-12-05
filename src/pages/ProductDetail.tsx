@@ -5,8 +5,10 @@ import { useLocalStorage } from '@/hooks/useLocalStorage';
 import { useCart } from '@/hooks/useCart';
 import type { Product, Category } from '@/types';
 import { defaultProducts, defaultCategories } from '@/data/seed';
+import { categoryCoverImages } from '@/data/seed';
 import { Button } from '@/components/ui/button';
 import { Checkbox } from '@/components/ui/checkbox';
+import heroImage from '@/assets/hero-flowers.jpg';
 
 export default function ProductDetail() {
   const { id } = useParams();
@@ -39,7 +41,12 @@ export default function ProductDetail() {
 
         <div className="grid grid-cols-1 items-center gap-8 lg:grid-cols-[1.1fr_0.9fr] lg:gap-16">
           <div className="aspect-[4/4.2] overflow-hidden rounded-sm bg-muted">
-            <img src={product.imageUrl} alt={product.name} className="h-full w-full object-cover" />
+            <img
+              src={product.imageUrl}
+              alt={product.name}
+              onError={event => { event.currentTarget.src = category?.theme ? categoryCoverImages[category.theme] : heroImage; }}
+              className="h-full w-full object-cover"
+            />
           </div>
 
           <div className="py-4 lg:py-10">

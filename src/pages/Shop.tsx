@@ -2,7 +2,7 @@ import { Link, useSearchParams } from 'react-router-dom';
 import { ArrowUpRight } from 'lucide-react';
 import { useLocalStorage } from '@/hooks/useLocalStorage';
 import type { Product, Category } from '@/types';
-import { defaultProducts, defaultCategories } from '@/data/seed';
+import { categoryCoverImages, defaultProducts, defaultCategories } from '@/data/seed';
 import ProductCard from '@/components/shop/ProductCard';
 import heroImage from '@/assets/hero-flowers.jpg';
 
@@ -40,7 +40,12 @@ export default function Shop() {
             </div>
           </div>
           <div className="relative aspect-[16/10] overflow-hidden rounded-sm bg-muted">
-            <img src={featureProduct?.imageUrl || heroImage} alt={featureProduct ? featureProduct.name : 'A selection of fresh flower arrangements'} className="h-full w-full object-cover" />
+            <img
+              src={activeCategory?.theme ? categoryCoverImages[activeCategory.theme] : featureProduct?.imageUrl || heroImage}
+              alt={activeCategory?.name ? `${activeCategory.name} flower arrangement` : featureProduct?.name || 'A selection of fresh flower arrangements'}
+              onError={event => { event.currentTarget.src = heroImage; }}
+              className="h-full w-full object-cover"
+            />
             <div className="absolute bottom-4 left-4 max-w-[80%] bg-background/95 px-4 py-3 text-foreground">
               <p className="text-[10px] font-semibold uppercase tracking-[0.18em] text-primary">Freshly gathered</p>
               <p className="mt-1 font-serif text-lg">{featureProduct?.name || 'Made for the moment'}</p>

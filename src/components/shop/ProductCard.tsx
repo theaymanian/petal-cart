@@ -1,6 +1,7 @@
 import { Link } from 'react-router-dom';
 import { ArrowUpRight } from 'lucide-react';
 import type { Product } from '@/types';
+import heroImage from '@/assets/hero-flowers.jpg';
 
 interface Props {
   product: Product;
@@ -16,6 +17,7 @@ export default function ProductCard({ product }: Props) {
         <img
           src={product.imageUrl}
           alt={product.name}
+          onError={event => { event.currentTarget.src = heroImage; }}
           className="h-full w-full object-cover transition-transform duration-700 group-hover:scale-[1.04]"
           loading="lazy"
         />

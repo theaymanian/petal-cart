@@ -4,7 +4,7 @@ import { ArrowRight, ArrowUpRight, Gift, Heart, Leaf, Sparkles, Star, Truck } fr
 import { useLocalStorage } from '@/hooks/useLocalStorage';
 import type { Category, Product, LandingContent } from '@/types';
 import { defaultLandingContent } from '@/data/defaultLandingContent';
-import { defaultProducts, defaultCategories } from '@/data/seed';
+import { categoryCoverImages, defaultProducts, defaultCategories } from '@/data/seed';
 import ProductCard from '@/components/shop/ProductCard';
 import { Button } from '@/components/ui/button';
 import heroImage from '@/assets/hero-flowers.jpg';
@@ -88,7 +88,13 @@ export default function Index() {
                 data-color-theme={category.theme ?? 'neutral'}
               >
                 <div className="relative aspect-[4/5] overflow-hidden bg-muted">
-                  <img src={product?.imageUrl || heroImage} alt={product ? product.name : category.name} className="h-full w-full object-cover transition-transform duration-700 group-hover:scale-[1.04]" loading="lazy" />
+                <img
+                  src={category.theme ? categoryCoverImages[category.theme] : product?.imageUrl || heroImage}
+                  alt={product ? product.name : category.name}
+                  onError={event => { event.currentTarget.src = heroImage; }}
+                  className="h-full w-full object-cover transition-transform duration-700 group-hover:scale-[1.04]"
+                  loading="lazy"
+                />
                   <span className="absolute left-3 top-3 bg-background/95 px-2 py-1 text-[10px] font-semibold uppercase tracking-[0.15em] text-foreground">0{index + 1}</span>
                   <span className="absolute bottom-3 right-3 flex size-9 items-center justify-center rounded-full bg-background text-foreground transition-transform group-hover:-translate-y-1">
                     <ArrowUpRight size={17} />

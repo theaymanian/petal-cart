@@ -1,8 +1,15 @@
-import type { Category, Product } from '@/types';
+import type { Category, CategoryTheme, Product } from '@/types';
 import redFlowers from '@/assets/red-flower-collection.webp';
 import blueFlowers from '@/assets/blue-flower-collection.webp';
 import blushFlowers from '@/assets/blush-flower-collection.webp';
 import ivoryFlowers from '@/assets/ivory-flower-collection.webp';
+
+export const categoryCoverImages: Record<CategoryTheme, string> = {
+  red: redFlowers,
+  blue: blueFlowers,
+  blush: blushFlowers,
+  ivory: ivoryFlowers,
+};
 
 export const defaultCategories: Category[] = [
   { id: 'bouquets', name: 'Bouquets', theme: 'blush' },

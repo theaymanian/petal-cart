@@ -4,8 +4,9 @@ import { Menu, ShoppingBag, X } from 'lucide-react';
 import { useCart } from '@/hooks/useCart';
 import { useLocalStorage } from '@/hooks/useLocalStorage';
 import type { Category, Product } from '@/types';
-import { defaultCategories, defaultProducts } from '@/data/seed';
+import { categoryCoverImages, defaultCategories, defaultProducts } from '@/data/seed';
 import { Button } from '@/components/ui/button';
+import heroImage from '@/assets/hero-flowers.jpg';
 import {
   NavigationMenu,
   NavigationMenuContent,
@@ -27,12 +28,15 @@ function categoryHref(category: Category) {
 
 export default function Navbar() {
   const [mobileOpen, setMobileOpen] = useState(false);
+  const [navigationValue, setNavigationValue] = useState('');
   const { itemCount } = useCart();
   const location = useLocation();
   const [products] = useLocalStorage<Product[]>('adam-products', defaultProducts);
   const [categories] = useLocalStorage<Category[]>('adam-categories', defaultCategories);
 
-  const categoryImage = (categoryId: string) => products.find(product => product.categoryId === categoryId)?.imageUrl;
+  const categoryImage = (category: Category) => category.theme
+    ? categoryCoverImages[category.theme]
+    : products.find(product => product.categoryId === category.id)?.imageUrl || heroImage;
   const categoryCount = (categoryId: string) => products.filter(product => product.categoryId === categoryId).length;
 
   return (
@@ -45,7 +49,7 @@ export default function Navbar() {
           </span>
         </Link>
 
-        <NavigationMenu className="hidden md:flex" delayDuration={100}>
+        <NavigationMenu value={navigationValue} onValueChange={setNavigationValue} className="hidden w-full max-w-none flex-1 justify-center md:flex" delayDuration={100}>
           <NavigationMenuList className="gap-1">
             {simpleLinks.slice(0, 1).map(link => (
               <NavigationMenuItem key={link.to}>
@@ -69,7 +73,7 @@ export default function Navbar() {
                       <h2 className="mt-4 font-serif text-2xl leading-tight">Find your<br />color story.</h2>
                     </div>
                     <NavigationMenuLink asChild>
-                      <Link to="/shop" className="mt-8 inline-flex items-center gap-2 text-sm font-medium text-primary-foreground hover:text-secondary">
+                      <Link to="/shop" onClick={() => setNavigationValue('')} className="mt-8 inline-flex items-center gap-2 text-sm font-medium text-primary-foreground hover:text-secondary">
                         Explore everything <span aria-hidden="true">↗</span>
                       </Link>
                     </NavigationMenuLink>
@@ -77,11 +81,9 @@ export default function Navbar() {
                   <div className="grid grid-cols-2 gap-3 p-4 lg:grid-cols-4">
                     {categories.map(category => (
                       <NavigationMenuLink key={category.id} asChild>
-                        <Link to={categoryHref(category)} className="collection-world group overflow-hidden rounded-sm border border-border/70" data-color-theme={category.theme ?? 'neutral'}>
+                        <Link to={categoryHref(category)} onClick={() => setNavigationValue('')} className="collection-world group overflow-hidden rounded-sm border border-border/70" data-color-theme={category.theme ?? 'neutral'}>
                           <div className="aspect-[4/3] overflow-hidden bg-muted">
-                            {categoryImage(category.id) && (
-                              <img src={categoryImage(category.id)} alt="" className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105" loading="lazy" />
-                            )}
+                            <img src={categoryImage(category)} alt="" onError={event => { event.currentTarget.src = heroImage; }} className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105" loading="lazy" />
                           </div>
                           <div className="p-3">
                             <span className="block text-sm font-medium leading-tight">{category.name}</span>

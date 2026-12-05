@@ -1,12 +1,14 @@
 import { useState } from 'react';
 import { useAuth } from '@/hooks/useAuth';
 import { useLocalStorage } from '@/hooks/useLocalStorage';
-import { Product, Category, Order, LandingContent } from '@/types';
+import { orderStatusOptions } from '@/types';
+import type { Product, Category, Order, LandingContent, OrderStatus } from '@/types';
 import { defaultLandingContent } from '@/data/defaultLandingContent';
 import { defaultProducts, defaultCategories } from '@/data/seed';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Textarea } from '@/components/ui/textarea';
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { toast } from 'sonner';
 import { LogOut, Plus, Pencil, Trash2, Package, Tag, ShoppingBag, LayoutDashboard } from 'lucide-react';
 
@@ -41,7 +43,7 @@ function AdminDashboard({ onLogout }: { onLogout: () => void }) {
   const [tab, setTab] = useState<Tab>('products');
   const [products, setProducts] = useLocalStorage<Product[]>('adam-products', defaultProducts);
   const [categories, setCategories] = useLocalStorage<Category[]>('adam-categories', defaultCategories);
-  const [orders] = useLocalStorage<Order[]>('adam-orders', []);
+  const [orders, setOrders] = useLocalStorage<Order[]>('adam-orders', []);
   const [landingContent, setLandingContent] = useLocalStorage<LandingContent>('adam-landing', defaultLandingContent);
 
   const tabs: { key: Tab; label: string; icon: typeof Package }[] = [
@@ -74,7 +76,7 @@ function AdminDashboard({ onLogout }: { onLogout: () => void }) {
 
       {tab === 'products' && <ProductsTab products={products} setProducts={setProducts} categories={categories} />}
       {tab === 'categories' && <CategoriesTab categories={categories} setCategories={setCategories} />}
-      {tab === 'orders' && <OrdersTab orders={orders} />}
+      {tab === 'orders' && <OrdersTab orders={orders} setOrders={setOrders} />}
       {tab === 'landing' && <LandingTab content={landingContent} setContent={setLandingContent} />}
     </div>
   );
@@ -418,29 +420,100 @@ function CategoriesTab({ categories, setCategories }: {
 
 /* ============ ORDERS TAB ============ */
 
-function OrdersTab({ orders }: { orders: Order[] }) {
-  if (orders.length === 0) return <p className="text-muted-foreground">No orders yet.</p>;
+function displayOrderStatus(status: Order['status']): OrderStatus {
+  if (status === 'pending') return 'new';
+  if (status === 'confirmed') return 'out-for-delivery';
+  return status;
+}
+
+function OrdersTab({ orders, setOrders }: {
+  orders: Order[];
+  setOrders: (val: Order[] | ((v: Order[]) => Order[])) => void;
+}) {
+  const [filter, setFilter] = useState<'all' | OrderStatus>('all');
+
+  const visibleOrders = orders
+    .slice()
+    .reverse()
+    .filter(order => filter === 'all' || displayOrderStatus(order.status) === filter);
+
+  const handleStatusChange = (orderId: string, status: OrderStatus) => {
+    setOrders(previous => previous.map(order => order.id === orderId ? { ...order, status } : order));
+    const label = orderStatusOptions.find(option => option.value === status)?.label;
+    toast.success('Order status updated', { description: label });
+  };
+
+  const countFor = (status: OrderStatus) => orders.filter(order => displayOrderStatus(order.status) === status).length;
 
   return (
-    <div className="space-y-4">
-      {orders.slice().reverse().map(order => (
-        <div key={order.id} className="bg-card rounded-xl p-5 shadow-sm">
-          <div className="flex justify-between items-start mb-3">
-            <div>
-              <h3 className="font-medium text-sm">{order.customer.name}</h3>
-              <p className="text-xs text-muted-foreground">{order.customer.phone} · {order.customer.address}</p>
-            </div>
-            <span className="text-sm font-semibold text-primary">${order.total}</span>
-          </div>
-          <div className="text-xs text-muted-foreground space-y-0.5">
-            {order.items.map((item, i) => (
-              <p key={i}>{item.product.name} × {item.quantity}{item.selectedAddons.length > 0 && ` (${item.selectedAddons.join(', ')})`}</p>
-            ))}
-          </div>
-          {order.customer.deliveryNote && <p className="text-xs italic text-muted-foreground mt-2">Note: {order.customer.deliveryNote}</p>}
-          <p className="text-xs text-muted-foreground mt-2">{new Date(order.createdAt).toLocaleString()}</p>
+    <div>
+      <div className="flex flex-wrap gap-2 mb-6" role="group" aria-label="Filter orders by status">
+        <Button type="button" size="sm" variant={filter === 'all' ? 'default' : 'outline'} onClick={() => setFilter('all')}>
+          All ({orders.length})
+        </Button>
+        {orderStatusOptions.map(option => (
+          <Button
+            key={option.value}
+            type="button"
+            size="sm"
+            variant={filter === option.value ? 'default' : 'outline'}
+            onClick={() => setFilter(option.value)}
+          >
+            {option.label} ({countFor(option.value)})
+          </Button>
+        ))}
+      </div>
+
+      {visibleOrders.length === 0 ? (
+        <p className="text-muted-foreground">{orders.length === 0 ? 'No orders yet.' : 'No orders with this status.'}</p>
+      ) : (
+        <div className="space-y-3">
+          {visibleOrders.map(order => (
+            <article key={order.id} className="rounded-md border border-border bg-card p-4 shadow-sm">
+              <div className="flex flex-wrap items-start justify-between gap-4 border-b border-border pb-3">
+                <div className="min-w-0">
+                  <h3 className="font-medium">{order.customer.name}</h3>
+                  <p className="mt-1 text-sm text-muted-foreground">{order.customer.phone}</p>
+                  <p className="text-sm text-muted-foreground">{order.customer.address}</p>
+                </div>
+                <div className="flex w-full flex-wrap items-center justify-between gap-3 sm:w-auto sm:justify-end">
+                  <span className="text-lg font-semibold text-primary">${order.total.toFixed(2)}</span>
+                  <Select value={displayOrderStatus(order.status)} onValueChange={value => handleStatusChange(order.id, value as OrderStatus)}>
+                    <SelectTrigger className="w-[190px]" aria-label={`Status for ${order.customer.name}'s order`}>
+                      <SelectValue />
+                    </SelectTrigger>
+                    <SelectContent>
+                      {orderStatusOptions.map(option => (
+                        <SelectItem key={option.value} value={option.value}>{option.label}</SelectItem>
+                      ))}
+                    </SelectContent>
+                  </Select>
+                </div>
+              </div>
+
+              <div className="py-3">
+                <h4 className="mb-2 text-xs font-semibold uppercase tracking-wide text-muted-foreground">Items</h4>
+                <ul className="space-y-2">
+                  {order.items.map((item, index) => (
+                    <li key={`${order.id}-${index}`} className="text-sm">
+                      <span className="font-medium">{item.product.name}</span>
+                      <span className="text-muted-foreground"> × {item.quantity}</span>
+                      {item.selectedAddons.length > 0 && (
+                        <p className="ml-3 text-xs text-muted-foreground">Add-ons: {item.selectedAddons.join(', ')}</p>
+                      )}
+                    </li>
+                  ))}
+                </ul>
+              </div>
+
+              <div className="border-t border-border pt-3 text-sm">
+                <p><span className="font-medium">Delivery note:</span> <span className="text-muted-foreground">{order.customer.deliveryNote || 'No delivery note provided'}</span></p>
+                <p className="mt-2 text-xs text-muted-foreground">{new Date(order.createdAt).toLocaleString()}</p>
+              </div>
+            </article>
+          ))}
         </div>
-      ))}
+      )}
     </div>
   );
 }

@@ -26,8 +26,17 @@ export interface Order {
   total: number;
   customer: CustomerInfo;
   createdAt: string;
-  status: 'pending' | 'confirmed' | 'delivered';
+  status: OrderStatus | 'pending' | 'confirmed';
 }
+
+export const orderStatusOptions = [
+  { value: 'new', label: 'New' },
+  { value: 'out-for-delivery', label: 'Out for Delivery' },
+  { value: 'delivered', label: 'Delivered' },
+  { value: 'cancelled', label: 'Cancelled' },
+] as const;
+
+export type OrderStatus = typeof orderStatusOptions[number]['value'];
 
 export interface CustomerInfo {
   name: string;

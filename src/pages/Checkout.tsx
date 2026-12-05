@@ -40,7 +40,7 @@ export default function Checkout() {
       total,
       customer,
       createdAt: new Date().toISOString(),
-      status: 'pending',
+      status: 'new',
     };
 
     // Save to localStorage
